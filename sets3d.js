@@ -269,3 +269,156 @@ export function makeFarmFieldSet(THREE, kit, toon) {
   paddy.rotation.x = -Math.PI / 2; paddy.position.set(0, 0.055, 0.0); g.add(paddy);
   return g;
 }
+
+// 8. Cozy Filipino Bedroom (Kuwarto — moonlit window, framed mirror, wooden bed, nightstand & lamp)
+export function makeBedroomSet(THREE, kit, toon, { night = true } = {}) {
+  const g = new THREE.Group();
+  const floor = makeCanvasPlane(THREE, 10, 8, (ctx, W, H) => {
+    ctx.fillStyle = night ? '#4e3c30' : '#7c5a3e'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(30,22,16,0.45)'; ctx.lineWidth = 3;
+    for (let i = 0; i <= 16; i++) { ctx.beginPath(); ctx.moveTo(0, i * H / 16); ctx.lineTo(W, i * H / 16); ctx.stroke(); }
+  });
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.055, -0.2); g.add(floor);
+
+  const backWall = makeCanvasPlane(THREE, 10, 4.4, (ctx, W, H) => {
+    ctx.fillStyle = night ? '#33425c' : '#e8dec8'; ctx.fillRect(0, 0, W, H * 0.68);
+    ctx.fillStyle = night ? '#253146' : '#c6b496'; ctx.fillRect(0, H * 0.68, W, H * 0.32);
+    ctx.fillStyle = night ? '#1b2435' : '#806448'; ctx.fillRect(0, H * 0.67, W, 10);
+    // Window on left
+    ctx.fillStyle = night ? '#1a2234' : '#5e442c'; ctx.fillRect(W * 0.12, H * 0.15, W * 0.22, H * 0.36);
+    ctx.fillStyle = night ? '#101a2e' : '#a8d0ee'; ctx.fillRect(W * 0.13, H * 0.17, W * 0.20, H * 0.32);
+    if (night) {
+      ctx.fillStyle = 'rgba(210,230,255,0.18)'; ctx.beginPath(); ctx.arc(W * 0.27, H * 0.25, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e6f0ff'; ctx.beginPath(); ctx.arc(W * 0.27, H * 0.25, 13, 0, Math.PI * 2); ctx.fill();
+      for (const [sx, sy] of [[0.16, 0.23], [0.20, 0.33], [0.29, 0.39], [0.18, 0.42]]) {
+        ctx.beginPath(); ctx.arc(W * sx, H * sy, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.strokeStyle = night ? '#3c4a62' : '#5e442c'; ctx.lineWidth = 6;
+    ctx.strokeRect(W * 0.12, H * 0.15, W * 0.22, H * 0.36);
+    ctx.beginPath();
+    ctx.moveTo(W * 0.23, H * 0.15); ctx.lineTo(W * 0.23, H * 0.51);
+    ctx.moveTo(W * 0.12, H * 0.33); ctx.lineTo(W * 0.34, H * 0.33);
+    ctx.stroke();
+    // Framed wall mirror
+    ctx.fillStyle = '#6b4c32'; ctx.fillRect(W * 0.41, H * 0.17, W * 0.14, H * 0.34);
+    const mGrad = ctx.createLinearGradient(W * 0.42, H * 0.19, W * 0.54, H * 0.49);
+    mGrad.addColorStop(0, '#9cb4d4'); mGrad.addColorStop(0.5, '#c6d8ee'); mGrad.addColorStop(1, '#7a92b4');
+    ctx.fillStyle = mGrad; ctx.fillRect(W * 0.42, H * 0.19, W * 0.12, H * 0.30);
+  });
+  backWall.position.set(0, 2.2, -1.65); g.add(backWall);
+
+  const sideMat = toon({ color: night ? '#2b384e' : '#dfd4be' });
+  const lw = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.4, 7.0), sideMat); lw.position.set(-4.0, 2.2, 0.6); g.add(lw);
+  const rw = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.4, 7.0), sideMat); rw.position.set(4.0, 2.2, 0.6); g.add(rw);
+
+  const headboard = new THREE.Mesh(kit.tbox(1.95, 1.05, 0.10, 1), kit.mat.beam());
+  headboard.position.set(0.0, 0.62, -1.48); g.add(headboard);
+  const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.38, 1.45), toon({ color: '#c8d2e2' }));
+  mattress.position.set(0.0, 0.26, -0.78); g.add(mattress);
+  const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.32, 0.92), toon({ color: '#4c668a' }));
+  blanket.position.set(0.0, 0.29, -0.52); g.add(blanket);
+  for (const px of [-0.42, 0.38]) {
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.34), toon({ color: '#e6ecf5' }));
+    pillow.position.set(px, 0.52, -1.24); g.add(pillow);
+  }
+  const stand = new THREE.Mesh(kit.tbox(0.46, 0.52, 0.42, 1), kit.mat.planks());
+  stand.position.set(1.26, 0.32, -1.28); g.add(stand);
+  const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.16, 10), toon({ color: '#8a6c4c' }));
+  lampBase.position.set(1.26, 0.66, -1.32); g.add(lampBase);
+  const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.18, 12), toon({ color: '#d8cfb8' }));
+  lampShade.position.set(1.26, 0.82, -1.32); g.add(lampShade);
+  return g;
+}
+
+// 9. Office / Workplace Room (Opisina — skyline window, desk, glowing laptop, folders, warm desk lamp)
+export function makeOfficeSet(THREE, kit, toon) {
+  const g = new THREE.Group();
+  const floor = makeCanvasPlane(THREE, 10, 8, (ctx, W, H) => {
+    ctx.fillStyle = '#5c6470'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(30,36,46,0.35)'; ctx.lineWidth = 2;
+    for (let i = 0; i <= 14; i++) {
+      ctx.beginPath(); ctx.moveTo(i * W / 14, 0); ctx.lineTo(i * W / 14, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * H / 14); ctx.lineTo(W, i * H / 14); ctx.stroke();
+    }
+  });
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.055, -0.2); g.add(floor);
+
+  const backWall = makeCanvasPlane(THREE, 10, 4.4, (ctx, W, H) => {
+    ctx.fillStyle = '#3a4659'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#151e30'; ctx.fillRect(W * 0.14, H * 0.12, W * 0.72, H * 0.48);
+    const bldgs = [[0.18, 0.24, 0.08], [0.27, 0.30, 0.09], [0.38, 0.20, 0.07], [0.50, 0.28, 0.10], [0.64, 0.22, 0.08], [0.74, 0.26, 0.09]];
+    for (const [bx, bh, bw] of bldgs) {
+      ctx.fillStyle = '#0d1422'; ctx.fillRect(W * bx, H * (0.60 - bh), W * bw, H * bh);
+      ctx.fillStyle = '#ffd98a';
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+        if ((r + c) % 2 === 0) ctx.fillRect(W * bx + 6 + c * 11, H * (0.60 - bh) + 10 + r * 14, 6, 8);
+      }
+    }
+    ctx.strokeStyle = '#526078'; ctx.lineWidth = 8; ctx.strokeRect(W * 0.14, H * 0.12, W * 0.72, H * 0.48);
+  });
+  backWall.position.set(0, 2.2, -1.65); g.add(backWall);
+
+  const sideMat = toon({ color: '#333e50' });
+  const lw = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.4, 7.0), sideMat); lw.position.set(-4.0, 2.2, 0.6); g.add(lw);
+  const rw = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.4, 7.0), sideMat); rw.position.set(4.0, 2.2, 0.6); g.add(rw);
+
+  const deskTop = new THREE.Mesh(kit.tbox(1.75, 0.07, 0.82, 1), kit.mat.planks());
+  deskTop.position.set(0, 0.78, -0.78); g.add(deskTop);
+  for (const lx of [-0.78, 0.78]) {
+    const panel = new THREE.Mesh(kit.tbox(0.07, 0.76, 0.76, 1), kit.mat.beam());
+    panel.position.set(lx, 0.40, -0.78); g.add(panel);
+  }
+  const lapBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.02, 0.25), toon({ color: '#cfd6e0', shiny: 0.8 }));
+  lapBase.position.set(-0.08, 0.83, -0.78); g.add(lapBase);
+  const lapLid = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.018), toon({ color: '#bcc4d0', shiny: 0.8 }));
+  lapLid.position.set(-0.08, 0.94, -0.90); lapLid.rotation.x = -0.18; g.add(lapLid);
+  const lapScr = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.20), new THREE.MeshBasicMaterial({ color: '#c8e0ff' }));
+  lapScr.position.set(-0.08, 0.94, -0.888); lapScr.rotation.x = -0.18; g.add(lapScr);
+  for (let i = 0; i < 3; i++) {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.035, 0.32), toon({ color: ['#d8b882', '#7a9ec2', '#d28678'][i] }));
+    f.position.set(0.55, 0.835 + i * 0.038, -0.82); f.rotation.y = (i - 1) * 0.12; g.add(f);
+  }
+  const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.03, 12), toon({ color: '#2b3240' }));
+  lBase.position.set(-0.62, 0.83, -0.92); g.add(lBase);
+  const lStem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.38, 8), toon({ color: '#8e98a8', shiny: 0.7 }));
+  lStem.position.set(-0.62, 1.02, -0.92); g.add(lStem);
+  const lShade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.14, 12), toon({ color: '#e6b85c' }));
+  lShade.position.set(-0.56, 1.22, -0.88); lShade.rotation.z = -0.45; g.add(lShade);
+  const lBulb = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff2be' }));
+  lBulb.position.set(-0.53, 1.18, -0.86); g.add(lBulb);
+  return g;
+}
+
+// 10. Warm Filipino Café / Restaurant (Kapihan / Kainang May Warm Pendant Lights)
+export function makeCafeRestaurantSet(THREE, kit, toon, { signText = 'KAPEHAN' } = {}) {
+  const g = new THREE.Group();
+  const floor = makeCanvasPlane(THREE, 10, 8, (ctx, W, H) => {
+    ctx.fillStyle = '#6e4e36'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(38,24,14,0.45)'; ctx.lineWidth = 3;
+    for (let i = 0; i <= 16; i++) { ctx.beginPath(); ctx.moveTo(0, i * H / 16); ctx.lineTo(W, i * H / 16); ctx.stroke(); }
+  });
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.055, -0.2); g.add(floor);
+
+  const backWall = makeCanvasPlane(THREE, 10, 4.4, (ctx, W, H) => {
+    ctx.fillStyle = '#4a382c'; ctx.fillRect(0, 0, W, H * 0.62);
+    ctx.fillStyle = '#7c563a'; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+    ctx.fillStyle = '#2d2018'; ctx.fillRect(W * 0.30, H * 0.16, W * 0.40, H * 0.16);
+    ctx.strokeStyle = '#e8c47a'; ctx.lineWidth = 4; ctx.strokeRect(W * 0.31, H * 0.17, W * 0.38, H * 0.14);
+    ctx.fillStyle = '#fff2d0'; ctx.font = 'bold 26px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText(signText, W / 2, H * 0.265);
+  });
+  backWall.position.set(0, 2.2, -1.65); g.add(backWall);
+
+  // Hanging warm pendant lamps
+  for (const lx of [-1.1, 0.0, 1.1]) {
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.85, 6), toon({ color: '#222222' }));
+    cord.position.set(lx, 3.0, -0.85); g.add(cord);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.16, 12), toon({ color: '#c48646', shiny: 0.6 }));
+    shade.position.set(lx, 2.55, -0.85); g.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: '#ffeaad' }));
+    bulb.position.set(lx, 2.47, -0.85); g.add(bulb);
+  }
+  return g;
+}
+
